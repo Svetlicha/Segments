@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock Evolution Analyzer Login</title>
+<style>
+:root{
+  --bg:#f4f6fb;--card:#fff;--text:#152033;--muted:#667085;--line:#d9e1ec;
+  --brand:#0f766e;--brand-dark:#115e59;--red:#991b1b;--red-bg:#fee2e2;--green:#166534;--green-bg:#dcfce7;
+  --yellow:#fef9c3;--shadow:0 14px 35px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:linear-gradient(135deg,#0f766e,#1f4e78);color:#fff;padding:22px 18px}
+header .wrap,main{max-width:1180px;margin:0 auto}
+h1{margin:0;font-size:25px;letter-spacing:.2px} header p{margin:7px 0 0;opacity:.9}
+main{padding:18px;display:grid;gap:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:16px}
+h2{font-size:18px;margin:0 0 12px}.small{font-size:13px;color:var(--muted)}
+.grid{display:grid;gap:12px}.topgrid{grid-template-columns:1.15fr .85fr}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{border:1px solid var(--line);border-radius:16px;background:#f8fafc;padding:14px}.kpi .num{font-size:34px;font-weight:900;line-height:1}.kpi .label{font-size:13px;color:var(--muted);margin-top:6px}
+textarea{width:100%;min-height:270px;border:1px solid var(--line);border-radius:14px;padding:12px;font:13px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical;background:#fff}.resultText{min-height:42px;height:46px;resize:none;background:#fffef2;border-color:#e7d96f;font-size:15px;font-weight:700;overflow:hidden;white-space:nowrap}.allText{height:52px;min-height:52px}
+button{border:0;border-radius:13px;padding:10px 14px;background:var(--brand);color:#fff;font-weight:800;cursor:pointer}button:hover{background:var(--brand-dark)}button.secondary{background:#334155}button.light{background:#e2e8f0;color:#0f172a}button.copy{padding:8px 11px;background:#1f4e78}.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}input[type=file],input[type=text]{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px;max-width:100%}
+.notice{border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:14px;padding:10px 12px;font-size:13px}.error{display:none;border:1px solid #fecaca;background:#fff1f2;color:#9f1239;border-radius:14px;padding:12px;font-size:14px}
+.group{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}.groupHead{background:#f8fafc;border-bottom:1px solid var(--line);padding:12px 13px}.groupTitle{font-weight:900}.expected{font-size:13px;color:var(--muted);margin-top:4px}.groupBody{padding:12px;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}.status{font-size:12px;color:var(--green);font-weight:800;min-height:18px}.copyBlock{display:grid;gap:3px}
+summary{cursor:pointer;font-weight:900}.settings{display:grid;gap:12px;margin-top:12px}.settingsGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.settingLine{display:grid;gap:5px}.settingLine label{font-size:13px;color:#344054;font-weight:800}.settingLine input{width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{background:#f1f5f9;position:sticky;top:0}.bad td{background:var(--red-bg)}.okMark{display:inline-block;border-radius:999px;padding:3px 8px;background:var(--green-bg);color:var(--green);font-weight:900}.badMark{display:inline-block;border-radius:999px;padding:3px 8px;background:var(--red-bg);color:var(--red);font-weight:900}.hidden{display:none}
+@media(max-width:800px){.topgrid,.settingsGrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr}.groupBody{grid-template-columns:1fr}h1{font-size:21px}.resultText{font-size:14px;height:58px;white-space:normal}}
+
+/* Login / GitHub ready layout */
+body:not(.is-auth) #appShell{display:none}
+body.is-auth #loginShell{display:none}
+.loginShell{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(135deg,#0f766e,#1f4e78)}
+.loginCard{width:min(420px,100%);background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(2,6,23,.28);padding:26px;border:1px solid rgba(255,255,255,.5)}
+.loginCard h1{color:#152033;margin:0 0 7px;font-size:25px}.loginCard p{color:#667085;margin:0 0 18px;font-size:14px}
+.loginField{display:grid;gap:7px;margin:13px 0}.loginField label{font-size:13px;font-weight:900;color:#344054}.loginField input{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px;font-size:15px}
+.passwordWrap{display:grid;grid-template-columns:1fr auto;gap:8px}.passwordWrap input{min-width:0}.eyeBtn{border:1px solid var(--line);background:#f8fafc;color:#0f172a;border-radius:14px;padding:0 13px;font-size:18px}.eyeBtn:hover{background:#e2e8f0}
+.loginBtn{width:100%;margin-top:8px;padding:12px 14px;font-size:15px}.loginError{display:none;margin-top:12px;border:1px solid #fecaca;background:#fff1f2;color:#9f1239;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}
+.headerFlex{display:flex;align-items:center;justify-content:space-between;gap:14px}.logoutBtn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:13px;padding:9px 13px;font-weight:900;white-space:nowrap}.logoutBtn:hover{background:rgba(255,255,255,.28)}
+@media(max-width:600px){.headerFlex{align-items:flex-start}.logoutBtn{padding:8px 10px}.loginCard{padding:22px}}
+
+</style>
+</head>
+<body>
+<section id="loginShell" class="loginShell">
+  <form id="loginForm" class="loginCard" autocomplete="off">
+    <h1>Clock Evolution Analyzer</h1>
+    <p>Вход за достъп до анализатора</p>
+    <div class="loginField">
+      <label for="loginUser">Username</label>
+      <input id="loginUser" type="text" autocomplete="username" required>
+    </div>
+    <div class="loginField">
+      <label for="loginPass">Password</label>
+      <div class="passwordWrap">
+        <input id="loginPass" type="password" autocomplete="current-password" required>
+        <button id="togglePass" class="eyeBtn" type="button" aria-label="Покажи паролата">👁</button>
+      </div>
+    </div>
+    <button class="loginBtn" type="submit">Вход</button>
+    <div id="loginError" class="loginError">Грешен username или password.</div>
+  </form>
+</section>
+<div id="appShell">
+<header><div class="wrap headerFlex"><div><h1>Clock Evolution Analyzer</h1><p>Проверка на Source и Come reason според Организатор + Тип стая</p></div><button id="logoutBtn" class="logoutBtn" type="button">Изход</button></div></header>
+<main>
+  <section class="grid topgrid">
+    <div class="card">
+      <h2>1) Постави таблица от Clock Evolution</h2>
+      <textarea id="dataInput" placeholder="Копирай таблицата от Clock / LibreOffice и я постави тук. Трябва да има колони: Номер, Тип стая, Source, Come reason, Организатор."></textarea>
+      <div class="actions" style="margin-top:12px">
+        <button id="analyzeBtn">Анализирай</button>
+        <button id="clearBtn" class="light">Изчисти</button>
+        <input id="fileInput" type="file" accept=".ods,.csv,.tsv,.txt">
+      </div>
+      <div class="small" style="margin-top:9px">Може и да качиш .ods/.csv/.tsv/.txt. Ако .ods не се прочете от браузъра, отвори файла и копирай таблицата в полето.</div>
+      <div id="errorBox" class="error" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>2) Обобщение</h2>
+      <div class="kpis">
+        <div class="kpi"><div id="totalRows" class="num">0</div><div class="label">Проверени</div></div>
+        <div class="kpi"><div id="badRows" class="num">0</div><div class="label">С проблем</div></div>
+        <div class="kpi"><div id="okRows" class="num">0</div><div class="label">Коректни</div></div>
+      </div>
+      <div style="height:12px"></div>
+      <div class="notice">Няма Excel формули. Резултатите са чист текст и се копират от жълтите полета.</div>
+      <details style="margin-top:12px">
+        <summary>Настройки на правилата</summary>
+        <div class="settings">
+          <div class="settingLine"><label>Организатори от група Booking/Quendoo/Individual</label><input id="specialOrganizers" type="text" value="Booking, Booking.com, Quendoo, Individual, Individual CP, Complimentary"></div>
+          <div class="settingsGrid">
+            <div class="settingLine"><label>1. Royal + тези организатори — Source</label><input id="srSource" type="text" value="Individual / self (IND)"></div>
+            <div class="settingLine"><label>1. Royal + тези организатори — Come reason</label><input id="srReason" type="text" value="BRAND"></div>
+            <div class="settingLine"><label>2. Без Royal + тези организатори — Source</label><input id="snSource" type="text" value="Individual / self (IND)"></div>
+            <div class="settingLine"><label>2. Без Royal + тези организатори — Come reason</label><input id="snReason" type="text" value="Location (LAG)"></div>
+            <div class="settingLine"><label>3. Друг организатор + Royal — Source</label><input id="orSource" type="text" value="Travel industry (REI)"></div>
+            <div class="settingLine"><label>3. Друг организатор + Royal — Come reason</label><input id="orReason" type="text" value="BRAND"></div>
+            <div class="settingLine"><label>4. Друг организатор + без Royal — Source</label><input id="onSource" type="text" value="Travel industry (REI)"></div>
+            <div class="settingLine"><label>4. Друг организатор + без Royal — Come reason</label><input id="onReason" type="text" value="Location (LAG)"></div>
+          </div>
+          <div class="actions"><button id="saveSettings" class="secondary">Запази настройки</button><button id="resetSettings" class="light">Върни стандартните</button></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section id="resultsCard" class="card">
+    <h2>3) Номера за копиране</h2>
+    <div class="group" style="margin-bottom:12px">
+      <div class="groupHead"><div class="groupTitle">Всички засегнати резервации</div></div>
+      <div class="groupBody"><textarea id="allNumbers" readonly class="resultText allText">няма</textarea><div class="copyBlock"><button class="copy" data-target="allNumbers">Копирай</button><span class="status" id="status_allNumbers"></span></div></div>
+    </div>
+    <div id="groups" class="grid"></div>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Детайлна проверка</summary>
+      <div style="max-height:520px;overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px">
+        <table id="detailsTable"><thead><tr><th>Номер</th><th>Група</th><th>Тип стая</th><th>Организатор</th><th>Source</th><th>Come reason</th><th>Очаквано</th><th>Резултат</th></tr></thead><tbody></tbody></table>
+      </div>
+    </details>
+  </section>
+</main>
+</div>
+<script>
+
+const AUTH_USER_HASH = 'c331c8223f11104174788e3d460abc627bd9f9e296ffd9411e5229aefbf59f0c';
+const AUTH_PASS_HASH = 'cf011960670924adafecc9c3919d65dc4bbbff1ca005f26450b15ddbb0fa7740';
+const AUTH_KEY = 'clockEvolutionAnalyzerLoggedIn';
+function sha256Fallback(ascii){
+  function rightRotate(value, amount){return (value>>>amount) | (value<<(32-amount));}
+  const mathPow=Math.pow, maxWord=mathPow(2,32); let result='', words=[];
+  const asciiBitLength=ascii.length*8; let hash=sha256Fallback.h=sha256Fallback.h||[], k=sha256Fallback.k=sha256Fallback.k||[], primeCounter=k.length;
+  const isComposite={};
+  for(let candidate=2;primeCounter<64;candidate++){
+    if(!isComposite[candidate]){
+      for(let i=0;i<313;i+=candidate) isComposite[i]=candidate;
+      hash[primeCounter]=(mathPow(candidate,.5)*maxWord)|0;
+      k[primeCounter++]=(mathPow(candidate,1/3)*maxWord)|0;
+    }
+  }
+  ascii += '\x80';
+  while(ascii.length%64-56) ascii += '\x00';
+  for(let i=0;i<ascii.length;i++) words[i>>2] |= ascii.charCodeAt(i) << ((3-i)%4)*8;
+  words[words.length]=((asciiBitLength/maxWord)|0); words[words.length]=(asciiBitLength);
+  for(let j=0;j<words.length;){
+    const w=words.slice(j,j+=16), oldHash=hash.slice(0);
+    for(let i=0;i<64;i++){
+      const w15=w[i-15], w2=w[i-2];
+      const a=hash[0], e=hash[4];
+      const temp1=hash[7]+(rightRotate(e,6)^rightRotate(e,11)^rightRotate(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rightRotate(w15,7)^rightRotate(w15,18)^(w15>>>3))+w[i-7]+(rightRotate(w2,17)^rightRotate(w2,19)^(w2>>>10)))|0);
+      const temp2=(rightRotate(a,2)^rightRotate(a,13)^rightRotate(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(temp1+temp2)|0].concat(hash); hash[4]=(hash[4]+temp1)|0; hash.pop();
+    }
+    for(let i=0;i<8;i++) hash[i]=(hash[i]+oldHash[i])|0;
+  }
+  for(let i=0;i<8;i++){ for(let j=3;j+1;j--){ const b=(hash[i]>>(j*8))&255; result += ((b<16)?0:'')+b.toString(16); } }
+  return result;
+}
+async function sha256Text(text){
+  if(window.crypto && crypto.subtle){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  return sha256Fallback(unescape(encodeURIComponent(text)));
+}
+function showApp(){ document.body.classList.add('is-auth'); sessionStorage.setItem(AUTH_KEY,'1'); }
+function showLogin(){ document.body.classList.remove('is-auth'); sessionStorage.removeItem(AUTH_KEY); setTimeout(()=>document.getElementById('loginUser')?.focus(), 50); }
+async function handleLogin(e){
+  e.preventDefault();
+  const user = (document.getElementById('loginUser').value || '').trim().toLowerCase();
+  const pass = (document.getElementById('loginPass').value || '').trim();
+  const ok = await sha256Text(user) === AUTH_USER_HASH && await sha256Text(pass) === AUTH_PASS_HASH;
+  const err = document.getElementById('loginError');
+  if(ok){ err.style.display='none'; document.getElementById('loginForm').reset(); showApp(); }
+  else { err.style.display='block'; document.getElementById('loginPass').select(); }
+}
+function initAuth(){
+  document.getElementById('loginForm').addEventListener('submit', handleLogin);
+  document.getElementById('togglePass').addEventListener('click', ()=>{
+    const p=document.getElementById('loginPass');
+    const isHidden=p.type==='password'; p.type=isHidden?'text':'password';
+    document.getElementById('togglePass').textContent=isHidden?'🙈':'👁';
+  });
+  document.getElementById('logoutBtn').addEventListener('click', showLogin);
+  if(sessionStorage.getItem(AUTH_KEY)==='1') showApp(); else showLogin();
+}
+initAuth();
+
+const DEFAULTS = {
+  specialOrganizers: 'Booking, Booking.com, Quendoo, Individual, Individual CP, Complimentary',
+  srSource: 'Individual / self (IND)', srReason: 'BRAND',
+  snSource: 'Individual / self (IND)', snReason: 'Location (LAG)',
+  orSource: 'Travel industry (REI)', orReason: 'BRAND',
+  onSource: 'Travel industry (REI)', onReason: 'Location (LAG)'
+};
+const GROUP_TITLES = [
+  '1. Booking / Quendoo / Individual / Individual CP / Complimentary + Royal',
+  '2. Booking / Quendoo / Individual / Individual CP / Complimentary + без Royal',
+  '3. Друг организатор + Royal',
+  '4. Друг организатор + без Royal'
+];
+function clean(v){return String(v ?? '').replace(/\u00a0/g,' ').replace(/[\r\n\t]+/g,' ').replace(/\s+/g,' ').trim();}
+function norm(v){return clean(v).toUpperCase();}
+function loadSettings(){
+  const saved = localStorage.getItem('clockEvolutionAnalyzerSettings');
+  const s = saved ? {...DEFAULTS, ...JSON.parse(saved)} : {...DEFAULTS};
+  Object.keys(DEFAULTS).forEach(k => { const el = document.getElementById(k); if(el) el.value = s[k]; });
+}
+function getSettings(){ const s={}; Object.keys(DEFAULTS).forEach(k => s[k] = clean(document.getElementById(k).value || DEFAULTS[k])); return s; }
+function isSpecialOrganizer(org, settings){
+  const o = norm(org);
+  const list = settings.specialOrganizers.split(',').map(x=>norm(x)).filter(Boolean).sort((a,b)=>b.length-a.length);
+  return list.some(item => o === item || o.includes(item));
+}
+function hasRoyal(room){return norm(room).includes('ROYAL');}
+function classify(org, room, settings){
+  const special = isSpecialOrganizer(org, settings), royal = hasRoyal(room);
+  if(special && royal) return {idx:0, group:GROUP_TITLES[0], expSource:settings.srSource, expReason:settings.srReason};
+  if(special && !royal) return {idx:1, group:GROUP_TITLES[1], expSource:settings.snSource, expReason:settings.snReason};
+  if(!special && royal) return {idx:2, group:GROUP_TITLES[2], expSource:settings.orSource, expReason:settings.orReason};
+  return {idx:3, group:GROUP_TITLES[3], expSource:settings.onSource, expReason:settings.onReason};
+}
+function detectDelimiter(text){
+  const first = text.split(/\r?\n/).find(l=>l.trim()) || '';
+  if(first.includes('\t')) return '\t';
+  const semi=(first.match(/;/g)||[]).length, comma=(first.match(/,/g)||[]).length;
+  return semi>=comma ? ';' : ',';
+}
+function parseCSVLine(line, delimiter){
+  const out=[]; let cur='', quoted=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i], nx=line[i+1];
+    if(ch==='"' && quoted && nx==='"'){cur+='"'; i++; continue;}
+    if(ch==='"'){quoted=!quoted; continue;}
+    if(ch===delimiter && !quoted){out.push(cur); cur=''; continue;}
+    cur+=ch;
+  }
+  out.push(cur); return out;
+}
+function parseTable(text){
+  text = String(text || '').trim();
+  if(!text) throw new Error('Постави таблица или качи файл.');
+  const delimiter = detectDelimiter(text);
+  const lines = text.split(/\r?\n/).filter(l=>l.trim().length>0);
+  if(lines.length < 2) throw new Error('Таблицата трябва да има заглавен ред и поне един ред с резервация.');
+  const rows = lines.map(l => delimiter === '\t' ? l.split('\t') : parseCSVLine(l, delimiter));
+  const headers = rows[0].map(clean);
+  const idx = {}; headers.forEach((h,i)=>{ idx[norm(h)] = i; });
+  function findCol(names){
+    for(const n of names){ const k=norm(n); if(idx[k] !== undefined) return idx[k]; }
+    for(const [h,i] of Object.entries(idx)){ for(const n of names){ if(h.includes(norm(n))) return i; } }
+    return -1;
+  }
+  const col = {
+    number: findCol(['Номер','No','№','Reservation','Reservation No','Reservation number','Res No','Booking No','Резервация']),
+    room: findCol(['Тип стая','Room type','Room Type','Room','Accommodation','Unit type','Room category']),
+    source: findCol(['Source','Източник']),
+    reason: findCol(['Come reason','Come Reason','Reason','Marketing segment','Segment']),
+    organizer: findCol(['Организатор','Organizer','Agent','Agency','Company','Booker','Partner'])
+  };
+  const labels={number:'Номер',room:'Тип стая',source:'Source',reason:'Come reason',organizer:'Организатор'};
+  const missing = Object.entries(col).filter(([_,v])=>v<0).map(([k])=>labels[k]);
+  if(missing.length) throw new Error('Липсват колони: ' + missing.join(', ') + '. Провери заглавията на таблицата.');
+  return rows.slice(1).map(r=>({
+    number:clean(r[col.number]), room:clean(r[col.room]), source:clean(r[col.source]), reason:clean(r[col.reason]), organizer:clean(r[col.organizer])
+  })).filter(r=>r.number || r.room || r.source || r.reason || r.organizer);
+}
+function esc(s){return String(s ?? '').replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function writeCopyValue(id, nums){
+  const val = nums.length ? nums.join(', ') : 'няма';
+  const el = document.getElementById(id);
+  if(el) el.value = val.trim();
+}
+function renderGroups(grouped, settings){
+  const groupsEl = document.getElementById('groups'); groupsEl.innerHTML='';
+  const expected = [
+    `${settings.srSource} + ${settings.srReason}`,
+    `${settings.snSource} + ${settings.snReason}`,
+    `${settings.orSource} + ${settings.orReason}`,
+    `${settings.onSource} + ${settings.onReason}`
+  ];
+  GROUP_TITLES.forEach((title, i)=>{
+    const id = `group_${i}`;
+    const g = document.createElement('div'); g.className='group';
+    g.innerHTML = `<div class="groupHead"><div class="groupTitle">${esc(title)}</div><div class="expected">Очаквано: <b>${esc(expected[i])}</b></div></div><div class="groupBody"><textarea id="${id}" readonly class="resultText"></textarea><div class="copyBlock"><button class="copy" data-target="${id}">Копирай</button><span class="status" id="status_${id}"></span></div></div>`;
+    groupsEl.appendChild(g);
+    writeCopyValue(id, grouped[i].map(x=>x.number));
+  });
+}
+function analyze(){
+  const errorBox = document.getElementById('errorBox'); errorBox.style.display='none'; errorBox.textContent='';
+  let records; const settings = getSettings();
+  try{ records = parseTable(document.getElementById('dataInput').value); }
+  catch(e){ errorBox.textContent = e.message; errorBox.style.display='block'; return; }
+  const grouped=[[],[],[],[]]; const details=[];
+  for(const r of records){
+    const c = classify(r.organizer, r.room, settings);
+    const sourceOk = norm(r.source) === norm(c.expSource);
+    const reasonOk = norm(r.reason) === norm(c.expReason);
+    const ok = sourceOk && reasonOk;
+    const problems=[];
+    if(!sourceOk) problems.push(`Source: "${r.source || '(празно)'}" → "${c.expSource}"`);
+    if(!reasonOk) problems.push(`Come reason: "${r.reason || '(празно)'}" → "${c.expReason}"`);
+    const d = {...r, ...c, ok, problems}; details.push(d); if(!ok) grouped[c.idx].push(d);
+  }
+  const badList = details.filter(d=>!d.ok);
+  document.getElementById('totalRows').textContent = records.length;
+  document.getElementById('badRows').textContent = badList.length;
+  document.getElementById('okRows').textContent = records.length - badList.length;
+  writeCopyValue('allNumbers', badList.map(x=>x.number));
+  renderGroups(grouped, settings);
+  const tbody = document.querySelector('#detailsTable tbody'); tbody.innerHTML='';
+  details.forEach(d=>{
+    const tr=document.createElement('tr'); if(!d.ok) tr.className='bad';
+    tr.innerHTML = `<td><b>${esc(d.number)}</b></td><td>${esc(d.group)}</td><td>${esc(d.room)}</td><td>${esc(d.organizer)}</td><td>${esc(d.source)}</td><td>${esc(d.reason)}</td><td>Source: <b>${esc(d.expSource)}</b><br>Come reason: <b>${esc(d.expReason)}</b></td><td>${d.ok ? '<span class="okMark">OK</span>' : '<span class="badMark">ПРОВЕРИ</span><br>' + esc(d.problems.join('; '))}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+async function copyTextFrom(id){
+  const el = document.getElementById(id); const text=(el?.value || '').trim();
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){ el.focus(); el.select(); document.execCommand('copy'); }
+  const st=document.getElementById('status_'+id); if(st){ st.textContent='Копирано'; setTimeout(()=>st.textContent='',1300); }
+}
+async function unzipContentXml(arrayBuffer){
+  const data = new Uint8Array(arrayBuffer); const dv = new DataView(arrayBuffer);
+  const u16=o=>dv.getUint16(o,true), u32=o=>dv.getUint32(o,true); let eocd=-1;
+  for(let i=data.length-22;i>=0;i--){ if(u32(i)===0x06054b50){eocd=i;break;} }
+  if(eocd<0) throw new Error('ODS файлът не може да се прочете като ZIP.');
+  const total=u16(eocd+10), cdOffset=u32(eocd+16); let p=cdOffset, entry=null; const dec=new TextDecoder('utf-8');
+  for(let i=0;i<total;i++){
+    if(u32(p)!==0x02014b50) break;
+    const method=u16(p+10), compSize=u32(p+20), nameLen=u16(p+28), extraLen=u16(p+30), commentLen=u16(p+32), localOffset=u32(p+42);
+    const name=dec.decode(data.slice(p+46,p+46+nameLen));
+    if(name==='content.xml'){ entry={method, compSize, localOffset}; break; }
+    p += 46 + nameLen + extraLen + commentLen;
+  }
+  if(!entry) throw new Error('В .ods файла не е намерен content.xml.');
+  const lp=entry.localOffset; if(u32(lp)!==0x04034b50) throw new Error('Невалиден ZIP local header.');
+  const lname=u16(lp+26), lextra=u16(lp+28); const start=lp+30+lname+lextra; const comp=data.slice(start,start+entry.compSize);
+  if(entry.method===0) return dec.decode(comp);
+  if(entry.method===8){
+    if(!('DecompressionStream' in window)) throw new Error('Браузърът не поддържа директно четене на .ods. Копирай таблицата и я постави в полето.');
+    const stream = new Blob([comp]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const inflated = await new Response(stream).arrayBuffer();
+    return dec.decode(new Uint8Array(inflated));
+  }
+  throw new Error('Неподдържан ZIP compression method: '+entry.method);
+}
+function textFromCell(cell){
+  const textNS='urn:oasis:names:tc:opendocument:xmlns:text:1.0';
+  return clean(Array.from(cell.getElementsByTagNameNS(textNS,'p')).map(p=>p.textContent).join(' '));
+}
+function odsXmlToTsv(xmlText){
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  if(doc.getElementsByTagName('parsererror').length) throw new Error('content.xml не може да се прочете.');
+  const tableNS='urn:oasis:names:tc:opendocument:xmlns:table:1.0';
+  const tables=Array.from(doc.getElementsByTagNameNS(tableNS,'table'));
+  if(!tables.length) throw new Error('В ODS файла няма таблица.');
+  const rows=[];
+  const rowEls=Array.from(tables[0].getElementsByTagNameNS(tableNS,'table-row'));
+  for(const row of rowEls){
+    const vals=[]; const cells=Array.from(row.getElementsByTagNameNS(tableNS,'table-cell'));
+    for(const cell of cells){
+      const rep=Math.min(parseInt(cell.getAttributeNS(tableNS,'number-columns-repeated') || '1',10),120);
+      const val=textFromCell(cell); for(let c=0;c<rep;c++) vals.push(val);
+    }
+    while(vals.length && !vals[vals.length-1]) vals.pop();
+    if(vals.some(v=>v)) rows.push(vals);
+  }
+  return rows.map(r=>r.join('\t')).join('\n');
+}
+document.getElementById('analyzeBtn').addEventListener('click', analyze);
+document.getElementById('clearBtn').addEventListener('click', ()=>{document.getElementById('dataInput').value=''; document.getElementById('totalRows').textContent='0'; document.getElementById('badRows').textContent='0'; document.getElementById('okRows').textContent='0'; writeCopyValue('allNumbers',[]); document.getElementById('groups').innerHTML=''; document.querySelector('#detailsTable tbody').innerHTML='';});
+document.addEventListener('click', e=>{ if(e.target.matches('button.copy')) copyTextFrom(e.target.dataset.target); });
+document.getElementById('saveSettings').addEventListener('click', ()=>{ localStorage.setItem('clockEvolutionAnalyzerSettings', JSON.stringify(getSettings())); analyze(); });
+document.getElementById('resetSettings').addEventListener('click', ()=>{ localStorage.removeItem('clockEvolutionAnalyzerSettings'); Object.keys(DEFAULTS).forEach(k=>document.getElementById(k).value=DEFAULTS[k]); analyze(); });
+document.getElementById('fileInput').addEventListener('change', async e=>{
+  const f=e.target.files?.[0]; if(!f) return;
+  const errorBox=document.getElementById('errorBox'); errorBox.style.display='none'; errorBox.textContent='';
+  try{
+    let text;
+    if(f.name.toLowerCase().endsWith('.ods')) text = odsXmlToTsv(await unzipContentXml(await f.arrayBuffer()));
+    else text = await f.text();
+    document.getElementById('dataInput').value = text; analyze();
+  }catch(err){ errorBox.textContent = err.message; errorBox.style.display='block'; }
+});
+loadSettings(); renderGroups([[],[],[],[]], getSettings());
+</script>
+</body>
+</html>
