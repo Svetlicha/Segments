@@ -33,7 +33,7 @@ body.is-auth #loginShell{display:none}
 .loginCard{width:min(420px,100%);background:#fff;border-radius:22px;box-shadow:0 24px 70px rgba(2,6,23,.28);padding:26px;border:1px solid rgba(255,255,255,.5)}
 .loginCard h1{color:#152033;margin:0 0 7px;font-size:25px}.loginCard p{color:#667085;margin:0 0 18px;font-size:14px}
 .loginField{display:grid;gap:7px;margin:13px 0}.loginField label{font-size:13px;font-weight:900;color:#344054}.loginField input{width:100%;border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px;font-size:15px}
-.passwordWrap{display:grid;grid-template-columns:1fr auto;gap:8px}.passwordWrap input{min-width:0}.eyeBtn{border:1px solid var(--line);background:#f8fafc;color:#0f172a;border-radius:14px;padding:0 13px;font-size:18px}.eyeBtn:hover{background:#e2e8f0}
+.passwordWrap{display:grid;grid-template-columns:1fr auto;gap:8px}.passwordWrap input{min-width:0}.eyeBtn{border:1px solid var(--line);background:#f8fafc;color:#0f172a;border-radius:14px;padding:0 13px;font-size:18px;min-width:48px;display:flex;align-items:center;justify-content:center}.eyeBtn:hover{background:#e2e8f0}.eyeBtn svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .loginBtn{width:100%;margin-top:8px;padding:12px 14px;font-size:15px}.loginError{display:none;margin-top:12px;border:1px solid #fecaca;background:#fff1f2;color:#9f1239;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700}
 .headerFlex{display:flex;align-items:center;justify-content:space-between;gap:14px}.logoutBtn{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:13px;padding:9px 13px;font-weight:900;white-space:nowrap}.logoutBtn:hover{background:rgba(255,255,255,.28)}
 @media(max-width:600px){.headerFlex{align-items:flex-start}.logoutBtn{padding:8px 10px}.loginCard{padding:22px}}
@@ -47,13 +47,13 @@ body.is-auth #loginShell{display:none}
     <p>Вход за достъп до анализатора</p>
     <div class="loginField">
       <label for="loginUser">Username</label>
-      <input id="loginUser" type="text" autocomplete="username" required>
+      <input id="loginUser" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" required>
     </div>
     <div class="loginField">
       <label for="loginPass">Password</label>
       <div class="passwordWrap">
-        <input id="loginPass" type="password" autocomplete="current-password" required>
-        <button id="togglePass" class="eyeBtn" type="button" aria-label="Покажи паролата">👁</button>
+        <input id="loginPass" type="password" autocomplete="new-password" required>
+        <button id="togglePass" class="eyeBtn" type="button" aria-label="Покажи паролата"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
       </div>
     </div>
     <button class="loginBtn" type="submit">Вход</button>
@@ -178,10 +178,20 @@ async function handleLogin(e){
 }
 function initAuth(){
   document.getElementById('loginForm').addEventListener('submit', handleLogin);
-  document.getElementById('togglePass').addEventListener('click', ()=>{
+  const toggleBtn = document.getElementById('togglePass');
+  const eyeOpen = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  const eyeClosed = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><path d="M4 4l16 16"></path><path d="M9.9 9.9A3 3 0 0 0 14.1 14.1"></path></svg>';
+  function setPasswordEye(isVisible){
+    toggleBtn.innerHTML = isVisible ? eyeClosed : eyeOpen;
+    toggleBtn.setAttribute('aria-label', isVisible ? 'Скрий паролата' : 'Покажи паролата');
+  }
+  setPasswordEye(false);
+  toggleBtn.addEventListener('click', ()=>{
     const p=document.getElementById('loginPass');
-    const isHidden=p.type==='password'; p.type=isHidden?'text':'password';
-    document.getElementById('togglePass').textContent=isHidden?'🙈':'👁';
+    const isHidden=p.type==='password';
+    p.type=isHidden?'text':'password';
+    setPasswordEye(isHidden);
+    p.focus();
   });
   document.getElementById('logoutBtn').addEventListener('click', showLogin);
   if(sessionStorage.getItem(AUTH_KEY)==='1') showApp(); else showLogin();
